@@ -1,0 +1,15 @@
+{
+  "version": "0.9.1",
+  "date": "2026-12-28T10:12:45.768Z",
+  "features": [],
+  "fixes": [],
+  "breaking": [],
+  "improvements": [],
+  "maintenance": [],
+  "styling": [],
+  "documentation": [],
+  "other": [
+    "Merge branch 'fix/recipe-import'",
+    "fix(import): stop recipe import from hanging and losing data"
+  ]
+}
