@@ -3,6 +3,8 @@ import { BROWSER_HEADERS } from '../utils/fetch-headers';
 import { setCorsHeaders } from '../utils/cors';
 import { validateUrl } from '../utils/validate-url';
 
+const FETCH_TIMEOUT_MS = 15_000;
+
 export default defineEventHandler(async (event) => {
   setCorsHeaders(event);
 
@@ -22,6 +24,7 @@ export default defineEventHandler(async (event) => {
       headers: BROWSER_HEADERS,
       responseType: 'text',
       redirect: 'follow',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     setResponseHeader(event, 'Content-Type', 'text/html; charset=utf-8');

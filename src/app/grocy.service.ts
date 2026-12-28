@@ -263,8 +263,7 @@ export class GrocyService {
           loading: this.translocoService.translate('RECIPE_IMPORT.SAVING'),
           success: this.translocoService.translate('RECIPE_IMPORT.SAVED'),
           error: this.translocoService.translate('RECIPE_IMPORT.SAVE_ERROR'),
-        }),
-        catchError((error) => of(error))
+        })
       );
     return this.httpRequest(request);
   }
