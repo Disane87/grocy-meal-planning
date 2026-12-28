@@ -1,3 +1,8 @@
+## [0.9.2](https://github.com/Disane87/grocy-meal-planning/compare/v0.9.1...v0.9.2) (2026-12-28)
+
+### Bug Fixes
+
+* **deps:** resolve all npm audit findings ([bea5ce2](https://github.com/Disane87/grocy-meal-planning/commit/bea5ce21fb7210b2e5eac47e98aaf4c10633fe9b))
 ## [0.9.1](https://github.com/Disane87/grocy-meal-planning/compare/v0.9.0...v0.9.1) (2026-12-28)
 
 ### Bug Fixes
