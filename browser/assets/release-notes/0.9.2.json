@@ -1,0 +1,18 @@
+{
+  "version": "0.9.2",
+  "date": "2026-12-28T12:08:02.208Z",
+  "features": [],
+  "fixes": [],
+  "breaking": [],
+  "improvements": [],
+  "maintenance": [],
+  "styling": [],
+  "documentation": [],
+  "other": [
+    "Merge branch 'fix/vulnerable-deps'",
+    "fix(deps): resolve all npm audit findings",
+    "chore(release): 0.9.1",
+    "Merge branch 'fix/recipe-import'",
+    "fix(import): stop recipe import from hanging and losing data"
+  ]
+}
