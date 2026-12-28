@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22.18-bookworm-slim AS base
+FROM node:22.24-bookworm-slim AS base
 WORKDIR /app
 ENV CI=1
 
@@ -18,7 +18,7 @@ RUN npm run build:prod \
  && cp -r dist/grocy-meal-planning/browser/. server/public/ \
  && cd server && npm run build
 
-FROM node:22.18-bookworm-slim AS runtime
+FROM node:22.24-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     NITRO_PORT=3000 \
