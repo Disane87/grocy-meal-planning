@@ -16,36 +16,32 @@ export class RscJsonLdStrategy implements RecipeParseStrategy {
 
   parse(doc: Document, sourceUrl: string): ParsedRecipe | null {
     const scripts = doc.querySelectorAll('script');
-    const markers = ['"@type":"Recipe"', '\\"@type\\":\\"Recipe\\"'];
 
     for (let i = 0; i < scripts.length; i++) {
-      const content = scripts[i].textContent || '';
+      let content = scripts[i].textContent || '';
       if (!content.includes('Recipe')) continue;
 
-      for (const marker of markers) {
-        const idx = content.indexOf(marker);
-        if (idx === -1) continue;
+      // Plain JSON, inside a JS string, or inside a JSON string within that string
+      for (let level = 0; level < 3; level++) {
+        const idx = content.indexOf('"@type":"Recipe"');
+        const jsonStr = idx === -1 ? null : this.extractJson(content, idx);
 
-        const escaped = marker.includes('\\');
-        const jsonStr = escaped
-          ? this.extractJsonFromEscaped(content, idx)
-          : this.extractJsonFromRaw(content, idx);
-        if (!jsonStr) continue;
-
-        try {
-          const data = JSON.parse(jsonStr);
-          const recipe = findRecipeInJsonLd(data);
-          if (recipe) return mapJsonLdToRecipe(recipe, sourceUrl);
-        } catch {
-          continue;
+        if (jsonStr) {
+          try {
+            const recipe = findRecipeInJsonLd(JSON.parse(jsonStr));
+            if (recipe) return mapJsonLdToRecipe(recipe, sourceUrl);
+          } catch {
+            // try the next escaping level
+          }
         }
+        content = content.replace(/\\(["\\])/g, '$1');
       }
     }
 
     return null;
   }
 
-  private extractJsonFromRaw(content: string, markerIdx: number): string | null {
+  private extractJson(content: string, markerIdx: number): string | null {
     let start = markerIdx;
     while (start > 0 && content[start] !== '{') start--;
     if (content[start] !== '{') return null;
@@ -55,29 +51,6 @@ export class RscJsonLdStrategy implements RecipeParseStrategy {
       if (content[i] === '{') depth++;
       else if (content[i] === '}') depth--;
       if (depth === 0) return content.slice(start, i + 1);
-    }
-    return null;
-  }
-
-  private extractJsonFromEscaped(content: string, markerIdx: number): string | null {
-    let start = markerIdx;
-    while (start > 0 && content[start] !== '{') start--;
-    if (content[start] !== '{') return null;
-
-    let depth = 0;
-    let i = start;
-    while (i < content.length) {
-      if (content[i] === '\\' && i + 1 < content.length) {
-        i += 2;
-        continue;
-      }
-      if (content[i] === '{') depth++;
-      else if (content[i] === '}') depth--;
-      if (depth === 0) {
-        const raw = content.slice(start, i + 1);
-        return raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-      }
-      i++;
     }
     return null;
   }

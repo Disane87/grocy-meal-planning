@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatDialogRef } from '@angular/material/dialog';
-import { switchMap, catchError, of } from 'rxjs';
+import { switchMap, catchError, finalize, of } from 'rxjs';
 import { RecipeImportService } from '../../services/recipe-import.service';
 import { GrocyService } from '../../grocy.service';
 import { ParsedRecipe } from '../../interfaces/parsed-recipe.interface';
@@ -14,6 +14,7 @@ import { ParsedRecipe } from '../../interfaces/parsed-recipe.interface';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeImportDialogComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
   recipeUrl = '';
   loading = false;
   saving = false;
@@ -48,10 +49,14 @@ export class RecipeImportDialogComponent {
     this.error = null;
     this.parsedRecipe = null;
 
-    this.recipeImportService.fetchAndParse(this.recipeUrl).subscribe({
+    this.recipeImportService.fetchAndParse(this.recipeUrl).pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
       next: (recipe) => {
         this.parsedRecipe = recipe;
-        this.loading = false;
       },
       error: (err) => {
         if (err.status === 0) {
@@ -59,14 +64,13 @@ export class RecipeImportDialogComponent {
         } else if (err.error && typeof err.error === 'string') {
           try {
             const parsed = JSON.parse(err.error);
-            this.error = parsed.error || `Fehler ${err.status}: ${err.statusText}`;
+            this.error = parsed.data?.error || `Fehler ${err.status}: ${err.statusText}`;
           } catch {
             this.error = err.error;
           }
         } else {
           this.error = err.message || `Fehler beim Laden des Rezepts (${err.status})`;
         }
-        this.loading = false;
       },
     });
   }
@@ -92,16 +96,14 @@ export class RecipeImportDialogComponent {
           }
           return this.uploadRecipeImage(recipeId, recipe.imageUrl);
         }),
-        catchError(() => of(null))
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        })
       )
       .subscribe({
-        next: () => {
-          this.saving = false;
-          this.dialogRef.close(true);
-        },
-        error: () => {
-          this.saving = false;
-        },
+        next: () => this.dialogRef.close(true),
+        error: () => {}, // GrocyService already shows an error toast
       });
   }
 
